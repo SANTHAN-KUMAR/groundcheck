@@ -17,9 +17,9 @@ python -m groundcheck policy.txt answer.txt
 ```
 
 ```
-CONTRADICTED  Refunds are available within 60 days of purchase with a receipt.
-              why: Says "60 days"; the reference says "30 days".
-              reference: "Refunds are available within 30 days of purchase with a receipt."
+CONTRADICTED  Gift cards can be returned.
+              why: One of the two is a negative statement and the other is not.
+              reference: "Gift cards cannot be returned or exchanged."
 ```
 
 **2. Three example cases** ([policy](examples/policy.txt), [cases](examples/cases.json))
