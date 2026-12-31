@@ -66,7 +66,8 @@ the checker is known to make.
 
 The checker was tested on real answers from five AI models about 22 documents. An AI assistant (Claude)
 labelled 1,129 of their sentences against the documents, and half the documents were kept aside until the
-checker was frozen. On those held-out documents:
+checker was frozen. I then relabelled a blind sample of 60 with the help of an AI tool: 92% agreed on whether
+a sentence should be flagged. On those held-out documents:
 
 | Method | F1 | Problems caught | False alarms | Contradictions passed |
 | --- | --- | --- | --- | --- |

@@ -29,4 +29,5 @@ Rules for close calls:
 document, not by running the checker or any judge being tested. That is a limitation: the
 labeller is itself a language model, and judges from the same family may agree with it for
 the wrong reasons. Two things offset it: the controlled set, whose labels are true by
-construction, and `audit_sheet.csv`, a blind sample for a human to label independently.
+construction, and `audit_sheet.csv`, a blind sample of 60 claims labelled again by the author with the
+help of an AI tool.

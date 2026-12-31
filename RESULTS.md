@@ -97,6 +97,20 @@ documents drew fewer and subtler errors.
 Scores fall as the answering model improves. With only 5% of sentences wrong, even a low false-alarm rate
 produces more false flags than true ones.
 
+### Do the labels hold up?
+
+Sixty test claims were relabelled from a sheet that showed no original labels or predictions, each with a quote and
+a reason (`data/audit_sheet.csv`). The sample deliberately holds more problem claims than usual.
+
+| | Agreement | Kappa |
+| --- | --- | --- |
+| Same label out of four | 48 of 60 (80%) | 0.73 |
+| Same decision on whether to flag | 55 of 60 (92%) | 0.82 |
+
+Of the five claims where the flag changed, four look like mistakes in the original labels. They were left
+unchanged, because correcting only the claims that were rechecked would mix two standards. Swapping in all 60
+new labels barely moves the results: rules 0.61, rules + NLI 0.66, Gemini judge 0.82, GPT-6.3 judge 0.85.
+
 ## What was tried and dropped
 
 All on development data, scored on documents left out of fitting:
@@ -111,7 +125,9 @@ All on development data, scored on documents left out of fitting:
 
 ## Limits
 
-- **The labels were assigned by an AI, Claude, reading each sentence against its document.** They were not checked by a second person. An LLM judge may agree with an LLM labeller for the wrong reasons, so the judges' lead may be overstated. No Claude model was used as a judge. `data/audit_sheet.csv` holds 60 blind claims for a human; `python research/audit.py score` reports the agreement.
+- **The labels were assigned by an AI, Claude, reading each sentence against its document.** An LLM judge may agree with an LLM labeller for the wrong reasons, so the judges' lead may be overstated. No Claude model was used as a judge.
+- **The second labelling was not purely human.** I relabelled 60 claims with the help of an AI tool, so it is a useful cross-check but not independent human verification.
+- **The original labels look lenient.** The second pass found a problem in 4 of the 24 sampled claims that were labelled `supported`. If that rate held everywhere, roughly 55 of the 332 `supported` test sentences would have a problem the labels miss. The sample is too small to be precise.
 - **"Partial" is a judgement call.** About half of the disagreements with the GPT judge (47 of 88) are between `supported` and `partial`.
 - **The test set is 11 documents**, so intervals are wide. The rules plus NLI may or may not beat word overlap: the interval includes zero.
 - **The hand-written claims are not independent evidence**, because the same author wrote them and the rules.
@@ -126,7 +142,8 @@ Saved answers, predictions and judge replies are in `results/`, so scoring needs
 ```
 pip install scikit-learn
 python research/verify_frozen.py     # the rules still give the frozen verdicts
-python research/report.py            # every table above
+python research/report.py            # the benchmark tables
+python research/audit.py score       # agreement with the second labelling
 ```
 
 To start from scratch: `build_corpus.py`, `generate.py`, `sample.py`, `label.py`, `freeze.py`, `judge.py`

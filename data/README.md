@@ -29,4 +29,4 @@ Every document may be redistributed. Excerpts are unchanged apart from removed p
 
 `syn_*` documents are fictional and say so in their first lines. `open_conduct` is adapted from the Contributor Covenant (contributor-covenant.org), licensed CC BY 4.0; this is an excerpt. Licence texts are in `licenses/`.
 
-Files: `questions.json` (what the models were asked), `controlled.psv` (150 hand-written claims), `labels/` (labels for the models' answers), `LABELLING.md` (the rules used), `audit_sheet.csv` (blind sample for a human).
+Files: `questions.json` (what the models were asked), `controlled.psv` (150 hand-written claims), `labels/` (labels for the models' answers), `LABELLING.md` (the rules used), `audit_sheet.csv` (60 claims labelled a second time, by the author with an AI tool).
