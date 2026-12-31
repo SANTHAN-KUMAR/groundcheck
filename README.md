@@ -62,35 +62,33 @@ python -m groundcheck policy.txt answer.txt --require facts.txt
 
 ## How I checked it
 
-I asked five AI models questions about 22 documents and tested the checker on their answers. These results are from the 11 documents I kept out of development.
+I tested it on answers from five AI models, using 11 documents I kept out of development.
 
 | Method | F1 | Mistakes caught | Correct sentences flagged |
 | --- | --- | --- | --- |
 | Counting shared words | 0.61 | 86% | 46% |
 | My checker | 0.62 | 82% | 39% |
-| My checker with a small local model (`--nli`) | 0.66 | 79% | 28% |
 | GPT as the judge | 0.84 | 91% | 12% |
 
 F1 combines how many mistakes were caught with how many flags were right. 1.0 is perfect.
 
-My rules score about the same as counting shared words, but they flag fewer correct sentences and give a reason. On six new documents at the end, the rules got 0.38 and word counting got 0.39.
+My rules score about the same as counting shared words, but they flag fewer correct sentences and give a reason. On six new documents at the end, both scored lower (0.38 and 0.39).
 
-Claude labelled the test answers. I went over 60 of them again with the help of an AI tool, and we agreed on 92% about whether to flag the sentence. [RESULTS.md](RESULTS.md) has the rest of the numbers, the limits, and the setup for `--nli`.
+Claude labelled the test answers. I went over 60 of them again with the help of an AI tool, and 92% matched on whether to flag the sentence. The rest of the numbers and the limits are in [RESULTS.md](RESULTS.md).
 
 ## One thing I'd change
 
 I would stop adding rules and use them together with an LLM.
 
-I wanted 0.90, so I checked how high rules could go. Mine score 0.65 on all the labelled sentences. A model trained on the same word-level information got to 0.68, so there isn't much left to gain. My second set of labels only scores about 0.84 against the first, so I wouldn't trust a 0.90 on this data anyway.
+I wanted 0.90, so I checked how high rules could go. Even a model trained on the same word-level information only got to 0.68, so there isn't much left to gain.
 
-Combining the methods did more:
+Combining them did more:
 
 | Setup | F1 | Sentences sent to GPT |
 | --- | --- | --- |
 | Rules only | 0.62 | 0% |
-| Rules and the small local model | 0.66 | 0% |
-| Rules first, GPT checks what they flag | 0.79 | 53% |
+| GPT checks what the rules flag | 0.79 | 53% |
 | Rules pass near-exact matches, GPT checks the rest | 0.84 | 81% |
 | GPT checks everything | 0.84 | 100% |
 
-I would build the fourth one. It scores the same as GPT alone and sends about a fifth fewer sentences. I picked these setups after seeing the test results, so I'd test them on new documents first.
+I would build the third one. It scores the same as GPT alone and sends about a fifth fewer sentences. I'd test it on new documents first, because I picked these setups after seeing the results.
