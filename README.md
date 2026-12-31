@@ -1,20 +1,22 @@
 # Grounded or not
 
-Give it a reference document and an AI answer. It says which parts of the answer the document supports and which it doesn't.
+This is a small checker for AI answers. You give it a reference document and an answer, and it tells you which parts of the answer the document supports and which it doesn't.
+
+To run it on the example cases:
 
 ```
 python -m groundcheck
 ```
 
-One command, Python 3.10+, no packages, no API key. It runs the example cases below.
+You need Python 3.10 or newer. There is nothing to install and no API key.
 
-## The core
-
-**1. A verdict for each claim**
+To check your own files:
 
 ```
 python -m groundcheck policy.txt answer.txt
 ```
+
+Each sentence in the answer gets a verdict, a reason, and the matching line from the document if there is one:
 
 ```
 CONTRADICTED  Gift cards can be returned.
@@ -22,76 +24,79 @@ CONTRADICTED  Gift cards can be returned.
               reference: "Gift cards cannot be returned or exchanged."
 ```
 
-**2. Three example cases** ([policy](examples/policy.txt), [cases](examples/cases.json))
+## Example cases
 
-| Case | AI answer | Verdict |
+These use the refund policy in [examples/policy.txt](examples/policy.txt).
+
+| Case | Answer | Verdict |
 | --- | --- | --- |
-| Supported | You can get a refund within 30 days of purchase if you have the receipt. | `supported` |
-| Not supported | We also cover the cost of return shipping for international customers. | `unsupported` |
-| In between | Refunds go back to the original payment method and include a loyalty bonus. | `partial` |
+| Supported | You can get a refund within 30 days of purchase if you have the receipt. | supported |
+| Not supported | We also cover the cost of return shipping for international customers. | unsupported |
+| In between | Refunds go back to the original payment method and include a loyalty bonus. | partial |
 
-**3. Tests that run them**
+I also added a case that contradicts the policy, one that is off topic, and one that mixes several verdicts. They are all in [examples/cases.json](examples/cases.json).
+
+## Tests
 
 ```
 pip install pytest
 python -m pytest
 ```
 
-## The stretches
-
-- **Facts the answer left out:** add `--require facts.txt`, one fact per line.
-- **More cases:** contradicts the reference, off topic, and a mixed answer.
-- **Where it gets it wrong:**
-  - *Right rule, wrong case.* It accepts a real refund rule applied to the wrong type of booking.
-  - *Reasoning in steps.* It won't work out that an order sent on Tuesday can't arrive on Tuesday.
-  - *Loose paraphrase.* Correct answers in very different words often get flagged.
+The tests run every example case and check its verdict.
 
 ## How it works
 
-1. **Split** the answer and the document into sentences.
-2. **Find** the document sentence that best matches each claim.
-3. **Compare** them: numbers and units, negation, conditions, who is allowed to do what.
-4. **Explain** the verdict with a reason and the matching text. If unsure, flag it.
+1. It splits the answer and the document into sentences.
+2. For each sentence in the answer, it finds the closest sentence in the document by comparing words.
+3. It checks the two for different numbers, a "not" in only one of them, missing conditions, and rules about who is allowed to do something.
+4. If it can't match a sentence, it flags it. I preferred a false alarm to telling a customer something the policy doesn't say.
 
-The code is in [`checker.py`](groundcheck/checker.py) and [`text.py`](groundcheck/text.py). An optional `--nli` flag adds a small local model ([setup](RESULTS.md#optional-local-model)).
+Most of the code is in [groundcheck/checker.py](groundcheck/checker.py).
 
-## Did I check my own work?
+You can also list facts the answer has to include, one per line, and it will report the ones that are missing:
 
-I tested it on real answers from five AI models, using documents kept aside from development.
+```
+python -m groundcheck policy.txt answer.txt --require facts.txt
+```
 
-| Method | F1 | Problems caught | Correct claims flagged |
+## Where it gets it wrong
+
+- It can accept a real rule used for the wrong case. One AI answer applied the normal cancellation rule to a group booking, which has its own rule.
+- It can't do several steps of reasoning. If an order ships on Tuesday with next-day delivery, it won't notice that "arrives on Tuesday" is wrong.
+- It often flags correct sentences that are worded very differently from the document.
+
+## How I checked it
+
+I asked five AI models questions about 22 documents and tested the checker on their answers. These results are from the 11 documents I kept out of development.
+
+| Method | F1 | Mistakes caught | Correct sentences flagged |
 | --- | --- | --- | --- |
 | Counting shared words | 0.61 | 86% | 46% |
-| **This checker** | **0.62** | **82%** | **39%** |
-| This checker + `--nli` | 0.66 | 79% | 28% |
-| A large LLM as judge | 0.84 | 91% | 12% |
+| My checker | 0.62 | 82% | 39% |
+| My checker with a small local model (`--nli`) | 0.66 | 79% | 28% |
+| GPT as the judge | 0.84 | 91% | 12% |
 
-F1 balances problems caught against false alarms; 1.0 is perfect.
+F1 combines how many mistakes were caught with how many flags were right. 1.0 is perfect.
 
-The honest reading: simple rules barely beat counting words. What they add is a reason for every verdict. On six more documents, scored once at the end, the checker got 0.38 and word counting 0.39.
+My rules score about the same as counting shared words. The difference is that they flag fewer correct sentences and give a reason. I ran one more test at the end on six new documents. The rules got 0.38 there and word counting got 0.39.
 
-An AI assistant (Claude) labelled the test answers. I rechecked 60 with an AI tool, and 92% agreed on what to flag. Details and limits: [RESULTS.md](RESULTS.md).
+Claude labelled the test answers. I went over 60 of them again with the help of an AI tool, and we agreed on 92% about whether to flag the sentence. [RESULTS.md](RESULTS.md) has the rest of the numbers, the limits, and the setup for `--nli`.
 
-## The one thing I'd change
+## One thing I'd change
 
-**I'd stop improving the rules and combine them with other methods.**
+I would stop adding rules and use them together with an LLM.
 
-I set out to reach 0.90, so I first measured how far rules can go:
+I wanted to get the rules to 0.90, so I first checked how high they could go. On all my labelled sentences they score 0.65. A model trained on the same word-level information only got to 0.68, so there isn't much left to gain. My second set of labels scores about 0.84 against the first, so I wouldn't trust a 0.90 on this data anyway.
 
-| | F1 |
-| --- | --- |
-| My rules | 0.65 |
-| Ceiling for word-level rules | about 0.68 |
-| Ceiling set by the labels themselves | about 0.84 |
+Then I tried combining the methods:
 
-The rules are nearly at their limit. Combining methods is what moves the score:
-
-| Setup | F1 | Claims sent to the LLM |
+| Setup | F1 | Sentences sent to GPT |
 | --- | --- | --- |
 | Rules only | 0.62 | 0% |
-| Rules + small local model | 0.66 | 0% |
-| Rules, LLM reviews what they flag | 0.79 | 53% |
-| **Rules pass near-exact matches, LLM reviews the rest** | **0.84** | **81%** |
-| LLM reads everything | 0.84 | 100% |
+| Rules and the small local model | 0.66 | 0% |
+| Rules first, GPT checks what they flag | 0.79 | 53% |
+| Rules pass near-exact matches, GPT checks the rest | 0.84 | 81% |
+| GPT checks everything | 0.84 | 100% |
 
-I'd build the bold one. It matches the LLM on its own with a fifth fewer claims to read, and it let no contradictions through. It still needs confirming on new documents.
+I would build the fourth one. It scores the same as GPT alone and sends about a fifth fewer sentences. I picked these setups after seeing the test results, so I'd test them on new documents first.
