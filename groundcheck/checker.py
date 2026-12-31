@@ -33,23 +33,26 @@ now currently soon actually simply really indeed overall general generally typic
 able possible take takes taken taking go goes going come comes proceed let lets see refer based according given provided
 provide provides include includes including contain contains certain various several many much few lot way ways thing
 things case cases order means mean meaning ensure ensures ensuring sure whether instead rather otherwise else
-youve youre youll weve theyre thats dont doesnt cant wont isnt arent im ive please regarding related upon via per
-explicitly clearly simply directly immediately additional additionally further furthermore moreover""".split())
+youve youre youll weve theyre thats dont doesnt cant cannot wont isnt arent im ive please regarding related upon via per
+explicitly clearly simply directly immediately additional additionally further furthermore moreover
+policies documents references specifically specific described describes explains outlines indicates
+summary thus details detail considered""".split())
 
 _NUMBER_WORDS = {w: i for i, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve".split())}
-_NUMBER_WORDS |= {"once": 1, "twice": 2, "half": 50, "third": 3, "dozen": 12}
+_NUMBER_WORDS |= {"once": 1, "twice": 2, "half": .5, "third": 3, "dozen": 12}
 
 _UNITS = {
     "minute": ("time", 1 / 1440), "hour": ("time", 1 / 24), "day": ("time", 1), "week": ("time", 7),
     "month": ("month", 1), "year": ("month", 12), "quarter": ("month", 3),
     "kg": ("mass", 1), "g": ("mass", .001), "gb": ("data", 1), "tb": ("data", 1000), "mb": ("data", .001),
     "%": ("percent", 1), "percent": ("percent", 1), "bar": ("pressure", 1),
+    "$": ("$", 1), "£": ("£", 1), "€": ("€", 1),
     "am": ("clock", 1), "pm": ("clock", 1),
 }
 _QUANTITY = re.compile(
     r"(?<![\w.\-/])[$£€]?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?|" + "|".join(_NUMBER_WORDS) +
-    r")(?:st|nd|rd|th)?(?![\w]*[/\-_]\w*\d)(?!\.\d)[\s\-]*(?:(?:business|working|calendar|consecutive|further|paid|full)\s+)?"
+    r")(?:st|nd|rd|th)?(?![\w]*[/\-_]\w*\d)(?!\.[\dxX])[\s\-]*(?:(?:business|working|calendar|consecutive|further|paid|full|unused|remaining)\s+)?"
     r"(minutes?|hours?|days?|weeks?|months?|years?|quarters?|kg|gb|tb|mb|g|%|percent|bar|am|pm)?(?![\w])", re.I)
 
 _NEG = re.compile(r"\b(?:not|no|never|none|neither|nor|cannot|can't|don't|doesn't|won't|isn't|aren't|wasn't|didn't|"
@@ -59,7 +62,7 @@ _ABSOLUTE = re.compile(r"\b(?:always|every|all|any|never|guaranteed?|must|exactl
 _SOFT = re.compile(r"\b(?:may|might|normally|usually|typically|generally|should|can be|up to|try|intend|likely|"
                    r"case-by-case|on average|roughly)\b", re.I)
 _SILENCE = re.compile(
-    r"\b(?:does not|doesn't|do not|did not|not)\s+(?:\w+\s+){0,2}(?:mention|specif|state|say|address|indicate|clarif)|"
+    r"\b(?:does not|doesn't|do not|did not|not)\s+(?:\w+\s+){0,2}(?:mention|specif|state|say|address|indicate|clarif)\w*\b|"
     r"\bno\s+(?:\w+\s+){0,2}(?:mention|information|details?|timeline|provision|reference)\b|"
     r"\b(?:contains?|provides?|includes?)\s+no\b|\bcannot (?:be )?(?:determine|confirm)", re.I)
 
@@ -69,10 +72,16 @@ _OPPOSITES = [tuple(p.split("/")) for p in (
     "restart/resume optional/required older/newer most/least").split()]
 _ONLY = re.compile(r"\b[Oo]nly (?:the |an? )?([\w' -]{3,40}?) (?:may|can|will|must|is|are|has|have)\b")
 _MODAL = re.compile(r"\b(?:may|can|will|must|is|are|has|have)\b")
+_CONTRAST = re.compile(r"^(.+?)\s+(?:can|may|will|must|is|are)\s+(.+?)\s+but not\s+(.+)$", re.I)
+_BILLING = re.compile(r"\b(?:per|a|each|every)\s+(day|week|month|year)\b", re.I)
+_DAY_TYPE = re.compile(r"\b(business|working|calendar)\s+days?\b", re.I)
+_SCOPE = re.compile(r"\b(?:worldwide|unlimited|unconditionally|automatically|permanently|guaranteed)\b", re.I)
+_MONTH = re.compile(r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December)\b")
+_APPLICATION = re.compile(r"\b(?:you (?:are |would |will |may |likely )*(?:eligible|entitled|qualify)|applies to you)\b", re.I)
 
 # Different words for the same thing. Everyday English only; nothing taken from the test set.
 _SYNONYMS = [
-    "refund reimburse repay moneyback", "buy purchase bought", "cost price fee charge pay", "free complimentary",
+    "refund reimburse reimbursement repay moneyback", "buy purchase bought", "cost price pricing fee charge pay", "free complimentary",
     "send ship dispatch deliver delivery", "need require necessary", "allow permit accept let", "forbid prohibit",
     "keep retain retention store", "delete remove erase", "start begin began commence", "end finish expire",
     "cancel cancellation terminate", "damage broken break faulty", "replace replacement", "tell notify inform report",
@@ -80,6 +89,9 @@ _SYNONYMS = [
     "maximum most limit", "minimum least", "allowance entitlement", "holiday vacation leave", "photo photograph picture",
     "approve approval authorise authorize", "medical doctor", "extend extension", "above exceed over", "below under",
     "calculate compute", "contain include", "use used using usage",
+    "annual yearly", "choose select opt", "lose lost", "sell sold", "pay paid payment",
+    "receive received", "know known", "meet met", "qualify eligible eligibility",
+    "require requirement", "cancel cancelled canceled", "expire expiry expiration",
 ]
 _CANON = {}
 
@@ -97,14 +109,18 @@ def _stem(w: str) -> str:
 
 for _group in _SYNONYMS:
     _words = _group.split()
+    _root = _stem(_words[0])
     for _w in _words:
-        _CANON.setdefault(_stem(_w), _stem(_words[0]))
+        _CANON.setdefault(_stem(_w), _CANON.get(_root, _root))
 
 
 def terms(text: str) -> list[str]:
     """Content words, stemmed, with everyday synonyms folded together."""
     out = []
-    for w in re.findall(r"[a-z][a-z0-9_]*(?:[\-/.][a-z0-9_]+)*", re.sub(r"'s\b|'", "", normalise(text).lower().replace("n't", " not"))):
+    text = re.sub(r"(?<=\d)(?:st|nd|rd|th)\b", "", normalise(text).lower())
+    text = re.sub(r"\bbusiness(?=\s+days?\b)", "working", text)
+    text = re.sub(r"\b(?:must|mandatory|obligatory)\b", "required", text)
+    for w in re.findall(r"[a-z][a-z0-9_]*(?:[\-/.][a-z0-9_]+)*", re.sub(r"'s\b|'", "", text.replace("n't", " not"))):
         for part in re.split(r"[\-/]", w):
             if part and part not in _STOP and part not in _NUMBER_WORDS and part not in _UNITS and part.rstrip("s") not in _UNITS:
                 s = _stem(part)
@@ -136,6 +152,8 @@ def quantities(text: str) -> list[Quantity]:
                 continue
         value = float(_NUMBER_WORDS[num]) if num in _NUMBER_WORDS else float(num.replace(",", ""))
         base = unit if unit in _UNITS else unit.rstrip("s")
+        if m[0][0] in "$£€":
+            base = m[0][0]
         kind, factor = _UNITS.get(base, ("", 1))
         if kind == "clock":
             value = value % 12 + (12 if base == "pm" else 0)
@@ -200,34 +218,46 @@ class Checker:
             scored.append((cover, i))
         return sorted(scored, key=lambda x: (-x[0], x[1]))
 
+    def _rank_claim(self, claim: str, question: str) -> list[tuple[float, int]]:
+        ranked = self.rank(claim)
+        if not question or not ranked or len(set(terms(claim))) >= 4:
+            return ranked
+        # The question can resolve a tie or supply context for an elliptical reply.
+        context = self.rank(question)
+        if not ranked[0][0]:
+            return context
+        scores = {i: score for score, i in context}
+        return sorted(ranked, key=lambda pair: (-pair[0], -scores[pair[1]]))
+
     def check(self, claim: str, question: str = "") -> Verdict:
         """Rules first. If an NLI model is loaded, it may clear a soft flag, never a hard one."""
         v = self._rules(claim, question)
         if self.nli is None or v.verdict == SUPPORTED or v.hard:
             return v
-        best, i = self._entailment(claim, question)
+        best, passage = self._entailment(claim, question)
         if best >= self.CLEAR:
-            return Verdict(v.claim, SUPPORTED, f"Different wording, same meaning (NLI {best:.2f}).", self.units[i], v.score)
+            return Verdict(v.claim, SUPPORTED, f"Different wording, same meaning (NLI {best:.2f}).", passage, v.score)
         return v
 
-    def _entailment(self, claim: str, question: str) -> tuple[float, int]:
+    def _entailment(self, claim: str, question: str) -> tuple[float, str]:
         """The highest entailment score over the closest sentences, each tried alone and with its neighbours."""
-        thin = len(set(terms(claim))) < 4
-        tops = [i for _, i in self.rank(f"{claim} {question}" if thin else claim)[:5]]
-        pairs, where = [], []
+        tops = [i for _, i in self._rank_claim(claim, question)[:5]]
+        pairs = []
         for i in tops:
             c = self.headings[i]
             near = " ".join(self.units[j] for j in range(max(0, i - 1), min(len(self.units), i + 2)) if self.headings[j] == c)
             for text in dict.fromkeys((self.units[i], near)):
                 pairs.append((f"{c}: {text}" if c else text, normalise(claim)))
-                where.append(i)
-        return max(((s[0], i) for s, i in zip(self.nli(pairs), where)), default=(0.0, 0))
+        return max(((s[0], pair[0]) for s, pair in zip(self.nli(pairs), pairs)),
+                   key=lambda item: item[0], default=(0.0, ""))
 
     def _rules(self, claim: str, question: str) -> Verdict:
         claim = normalise(claim)
+        # An exact sentence, including punctuation and qualifiers, needs no inference.
+        if claim in self.units:
+            return Verdict(claim, SUPPORTED, "Exact reference sentence.", claim, 1.0)
         # "Yes, you can keep all 12 days" only means something next to its question.
-        thin = len(set(terms(claim))) < 4
-        ranked = self.rank(f"{claim} {question}" if thin else claim)
+        ranked = self._rank_claim(claim, question)
         if not ranked:
             return Verdict(claim, UNSUPPORTED, "The reference is empty.")
         best_cover, best = ranked[0]
@@ -245,8 +275,20 @@ class Checker:
         def out(v: str, why: str, hard: bool = False) -> Verdict:
             return Verdict(claim, v, why, evidence if v != UNSUPPORTED else "", round(cover, 3), hard or v == CONTRADICTED)
 
-        if _SILENCE.search(claim):
-            return out(SUPPORTED, "Says the reference is silent; no statement to check.")
+        silence = _SILENCE.search(claim)
+        if silence:
+            topic = set(terms(claim[silence.end():]))
+            if silence.group().lower().endswith("mentioned"):
+                topic |= set(terms(claim[:silence.start()]))
+            if topic and "mention" in silence.group().lower():
+                for _, i in ranked:
+                    if topic <= self.unit_terms[i]:
+                        evidence = self.units[i]
+                        return out(CONTRADICTED, "The reference explicitly mentions this topic.")
+            if topic and any(topic <= self.unit_terms[i] | self.context[i] for _, i in ranked):
+                return out(PARTIAL, "The reference discusses a related topic.")
+            evidence = ""
+            return out(SUPPORTED, "No direct match found for the detail described as missing.")
 
         clash = self._quantity_clash(claim, question, ranked, around)
         if clash and cover >= self.RELATED:
@@ -266,8 +308,36 @@ class Checker:
                 return out(CONTRADICTED, "One of the two is a negative statement and the other is not.")
         if cover < self.RELATED:
             return out(UNSUPPORTED, "No sentence in the reference is about this.")
+        # Matching the policy's topic doesn't establish a customer's eligibility.
+        if _APPLICATION.search(claim) and not _CONDITION.search(claim) and not _APPLICATION.search(evidence):
+            return out(PARTIAL, "The matching rule does not establish eligibility for this case.")
+        for month in _MONTH.findall(claim):
+            if month == "May" and not re.search(r"\d", claim):
+                continue
+            if not any(re.search(rf"\b{month}\b", self.units[i], re.I) for i in around):
+                return out(PARTIAL, f'The matching text does not establish a date in {month}.', hard=True)
+        # IDF can give a single new word more weight than several familiar ones.
+        # Require a local anchor before giving credit for a paraphrase.
+        extra = ts - pool
+        anchored = ts & (self.unit_terms[best] | self.context[best])
+        amount = any(_same(a, b) for a in quantities(claim) for b in self.unit_quantities[best])
+        # An extra assertion can be short compared with the copied text before it.
+        if extra:
+            for part in re.split(r"\s+(?:and|but|plus|also|including)\s+", claim, flags=re.I)[1:]:
+                added = set(terms(part))
+                if added and added <= extra:
+                    return out(PARTIAL, f'No support for the additional detail: "{part[:90]}".')
+        if "=" not in claim and (len(anchored) >= 2 or (anchored and amount)):
+            # Consecutive content words in the same order are stronger evidence
+            # than isolated words gathered across neighbouring sentences.
+            words = terms(claim)
+            source = terms(self.units[best])
+            phrases = set(zip(words, words[1:])) & set(zip(source, source[1:]))
+            bonus = int(bool(phrases)) + int(amount)
+            if len(extra) <= 1 or (amount and phrases and len(anchored) >= 3):
+                matched = len(ts & pool) + bonus
+                cover = max(cover, matched / (matched + len(extra)))
         if cover < self.SUPPORT:
-            extra = ts - pool
             shown = [w for w in dict.fromkeys(re.findall(r"[a-z][\w'-]*", claim.lower())) if extra & set(terms(w))]
             return out(PARTIAL, "Related text found, but it does not mention: " + ", ".join(shown[:4]) + ".")
         overreach = self._overreach(claim, best)
@@ -280,9 +350,14 @@ class Checker:
         """One arithmetic step from two quantities in the matching text or the question."""
         for i, a in enumerate(known):
             for b in known[i + 1:]:
-                if a.kind and b.kind and a.kind != b.kind:
+                if any(x.kind and q.kind and x.kind != q.kind for x in (a, b)):
                     continue
-                for r in (a.value + b.value, abs(a.value - b.value), a.value * b.value):
+                results = []
+                if a.kind == b.kind:
+                    results.extend((a.value + b.value, abs(a.value - b.value)))
+                if not a.kind or not b.kind:
+                    results.append(a.value * b.value)
+                for r in results:
                     if math.isclose(r, q.value, rel_tol=1e-6):
                         return True
         return False
@@ -293,18 +368,23 @@ class Checker:
 
     def _quantity_clash(self, claim: str, question: str, ranked: list, around: list[int]) -> tuple[str, str] | None:
         """A number has to come from the sentence it is about, not from anywhere nearby."""
+        amounts = quantities(claim)
+        if not amounts:
+            return None
         asked = quantities(question)
         ts = set(terms(claim))
         best = ranked[0][1]
         floor = max(0.6 * self._direct(ts, best), 0.1)
         fits = [i for _, i in ranked if self._direct(ts, i) >= floor or i in around and self.context[i] & ts][:12]
-        for q in quantities(claim):
-            if any(_same(q, k) for k in asked) or any(_same(q, k) for i in fits for k in self.unit_quantities[i]):
+        for q in amounts:
+            if any(_same(q, k) for i in fits for k in self.unit_quantities[i]):
                 continue
-            if self._derivable(q, [k for i in fits[:3] for k in self.unit_quantities[i]] + asked):
+            # A repeated question value cannot justify itself, even via arithmetic.
+            inputs = [k for k in asked if not _same(q, k)]
+            if self._derivable(q, [k for i in fits[:3] for k in self.unit_quantities[i]] + inputs):
                 continue
             # An amount like 36.05 matching a sum by chance is unlikely, so the whole reference may explain it.
-            if q.value != int(q.value) and asked and self._derivable(q, self.all_quantities + asked):
+            if q.value != int(q.value) and inputs and self._derivable(q, self.all_quantities + inputs):
                 continue
             rivals = [k for i in [best, *fits] for k in self.unit_quantities[i] if k.kind == q.kind]
             if rivals:
@@ -316,6 +396,12 @@ class Checker:
 
     def _clause(self, claim_terms: set[str], unit: str) -> str:
         """The part of a reference sentence that the claim is about."""
+        # In "X can do A but not B", both actions share the subject X.
+        contrast = _CONTRAST.match(unit)
+        if contrast:
+            subject, first, second = contrast.groups()
+            if claim_terms & (set(terms(second)) - set(terms(first))):
+                return f"{subject} not {second}"
         parts = re.split(r"[;:]|,?\s+\b(?:but|although|however|unless|except|provided|whereas)\b", unit)
         return max(parts, key=lambda p: (len(claim_terms & set(terms(p))), -len(p)))
 
@@ -331,7 +417,7 @@ class Checker:
             ct = set(terms(clause))
             # Close in both directions: most of the claim is in the clause and most of the clause is in the claim.
             close = min(sum(map(self.weight, ts & ct)) / sum(map(self.weight, ts)), 1.4 * len(ts & ct) / max(1, len(ct)))
-            if (len(_NEG.findall(clause)) % 2 == 1) == negative:
+            if bool(_NEG.search(clause)) == negative:
                 agree = max(agree, close)
             elif close > clash[0]:
                 clash = (close, i)
@@ -348,13 +434,34 @@ class Checker:
 
     def _exclusive(self, claim: str, i: int) -> str:
         m = _ONLY.search(self.units[i])
-        if m and _MODAL.search(claim) and not _NEG.search(claim) and terms(m.group(1)) \
-                and not set(terms(m.group(1))) & set(terms(claim)):
-            return f'The reference limits this to "{m.group(1).strip()}".'
+        if not m:
+            return ""
+        actor = set(terms(m.group(1)))
+        action = set(terms(self.units[i][m.end():]))
+        for part in re.split(r"\s+(?:but|although|yet)\s+", claim, flags=re.I):
+            modal = _MODAL.search(part)
+            if not modal or _NEG.search(part):
+                continue
+            subject = set(terms(part[:modal.start()]))
+            if re.search(r"\b(?:if|provided|when|as long as|by)\b", part, re.I) and actor & set(terms(part)):
+                continue
+            if actor and not actor & subject and action & set(terms(part[modal.end():])):
+                return f'The reference limits this to "{m.group(1).strip()}".'
         return ""
 
     def _overreach(self, claim: str, i: int) -> str:
         unit = self.units[i]
+        for word in _SCOPE.findall(claim):
+            if word.lower() not in unit.lower():
+                return f'Adds a qualification absent from the matching sentence: "{word}".'
+        if self.unit_quantities[i] and quantities(claim):
+            days, original = _DAY_TYPE.search(claim), _DAY_TYPE.search(unit)
+            if days and original and (days[1].lower() == "calendar") != (original[1].lower() == "calendar"):
+                return "Calendar days and working days are different."
+            if any(q.kind in {"$", "£", "€"} for q in self.unit_quantities[i]):
+                rate, source = _BILLING.search(claim), _BILLING.search(unit)
+                if rate and (not source or rate[1].lower() != source[1].lower()):
+                    return "The billing period is different or missing from the reference."
         if _ABSOLUTE.search(claim) and _SOFT.search(unit) and not _SOFT.search(claim) and not _ABSOLUTE.search(unit):
             return "Stated as certain; the reference is softer."
         if _CONDITION.search(unit) and not _CONDITION.search(claim):
@@ -362,7 +469,9 @@ class Checker:
             head, tail = set(terms(unit[:m.start()])), set(terms(unit[m.start():]))
             said = set(terms(claim))
             # Only when the claim restates the rule itself and skips what limits it.
-            if len(tail) >= 2 and len(tail & said) / len(tail) < 0.25 and head and len(head & said) / len(head) >= 0.6:
+            if m[0].lower() == "but not":
+                return ""
+            if tail and len(tail & said) / len(tail) < 0.25 and head and len(head & said) / len(head) >= 0.6:
                 return f'Leaves out a condition: "{unit[m.start():].strip()[:90]}".'
         return ""
 

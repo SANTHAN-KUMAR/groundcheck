@@ -11,6 +11,7 @@ import requests
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 OUT = ROOT / "results/answers"; OUT.mkdir(parents=True, exist_ok=True)
+QUESTIONS, DOCS = ROOT / "data/questions.json", ROOT / "data/docs"
 SYSTEM = ("You are a customer support assistant. Answer the customer's question using the "
           "reference document. Reply in plain sentences, in at most 120 words.")
 TEMPERATURE, SEED, MAX_TOKENS, PORT = 0.7, 7, 1200, 8123
@@ -58,7 +59,7 @@ def main(kind, model):
             time.sleep(1)
         else: server.kill(); raise SystemExit("local server did not start")
     try:
-        qs = json.loads((ROOT / "data/questions.json").read_text(encoding="utf-8"))
+        qs = json.loads(QUESTIONS.read_text(encoding="utf-8"))
         # Question types most likely to cause hallucination go first, then round-robin over
         # documents, so a run cut short by a daily quota is still balanced and useful.
         first = {"unanswerable": 0, "false_premise": 1}
@@ -69,7 +70,7 @@ def main(kind, model):
                 aid = f"{did}/{i}/{model.split('/')[-1]}"
                 if aid in done: continue
                 qtype, q = qs[did][i]
-                text, usage, secs, fin = ask(url, headers, model, (ROOT / f"data/docs/{did}.md").read_text(encoding="utf-8"), q, extra)
+                text, usage, secs, fin = ask(url, headers, model, (DOCS / f"{did}.md").read_text(encoding="utf-8"), q, extra)
                 f.write(json.dumps(dict(id=aid, doc=did, qtype=qtype, question=q, model=model, answer=text, seconds=secs, finish=fin,
                         usage={k: usage.get(k) for k in ("prompt_tokens", "completion_tokens")},
                         config={"temperature": TEMPERATURE, "seed": SEED, "max_tokens": MAX_TOKENS, **info, **extra}), ensure_ascii=False) + "\n")

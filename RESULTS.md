@@ -1,6 +1,86 @@
 # The study behind the checker
 
-The question: how much of this job can simple rules do, and what does each extra piece buy?
+How much of this job can simple rules do, and what does each extra piece buy?
+
+## Current checker
+
+After the original evaluation, I fixed how the checker handles shared subjects in
+“but not” clauses, explicit mentions of supposedly missing topics, numbers repeated
+from questions and evidence selection. The new regression tests cover these cases.
+
+The same 491 model-written sentences were scored again after the labels were known.
+This is a regression check. The original held-out study and its saved predictions remain unchanged.
+
+| Version | F1 | Problems caught | False alarms | Contradictions passed |
+| --- | --- | --- | --- | --- |
+| Original rules | 0.61 | 84% | 44% | 3 of 22 |
+| After the first fixes | 0.60 | 84% | 45% | 3 of 22 |
+| Current rules | 0.62 | 82% | 39% | 4 of 22 |
+
+The second pass used development examples to improve phrase matching, equivalent wording,
+quantity checks and role restrictions. It used no model at inference. False alarms fell from
+157 to 122 on development documents. The rules were then held fixed for the test rerun.
+
+On test documents, false alarms fell from 150 to 130 among 332 correct sentences.
+Nine documents improved, one was unchanged and one got worse. Missed problems rose
+from 25 to 28 among 159 problems. These counts compare the current checker with the
+intermediate version after the first fixes. That intermediate version was measured locally.
+
+On the 72 separate hand-written test claims, current F1 was 0.75. Across all 604 entries
+(491 scored sentences, 41 skipped sentences and 72 hand-written claims), 64 rule verdicts
+differ from the original freeze. The model comparisons below belong to the original study.
+
+Run the current rules and compare them with the saved verdicts from the repository root.
+
+```
+python research/verify_frozen.py --compare
+python research/bench.py dev --by-document
+python research/bench.py test --by-document
+```
+
+## The ceiling for rules
+
+The target was an F1 of 0.90. `research/ceiling.py` measures whether that is possible:
+
+- **Word-level evidence.** A random forest and boosted trees were given 34 signals: overlap, unseen words, word order, numbers, negation, conditions and the rules' own verdicts. Each document was scored by a model fitted on the other 21. They reached 0.65 to 0.67, or 0.68 with the best cut-off picked afterwards. The hand-written rules score 0.65 on the same 1,129 sentences.
+- **Structured facts.** Splitting claims and policy sentences into who, action, condition and amount, and comparing the parts, gave an AUC of 0.783 alone. Added to the word-level signals it changed nothing (0.843 with and without). The split used patterns, not a grammatical parser, so a better parser might do more.
+- **The labels.** Scored against the original labels, the second labelling reaches 0.84. That rests on 60 claims, so it is approximate.
+
+### Combining the methods
+
+| Setup | F1 | LLM reads | Problems caught | False alarms | Contradictions passed |
+| --- | --- | --- | --- | --- | --- |
+| Rules | 0.62 | 0% | 82% | 39% | 4 of 22 |
+| Rules, NLI clears soft flags | 0.66 | 0% | 79% | 28% | 5 of 22 |
+| + GPT-6.3 reviews what is still flagged | 0.78 | 44% | 72% | 5% | 5 of 22 |
+| Rules, GPT-6.3 reviews every flag | 0.79 | 53% | 75% | 7% | 4 of 22 |
+| Same, and approvals matching under 90% | 0.83 | 78% | 87% | 10% | 0 of 22 |
+| Same, and approvals matching under 100% | 0.84 | 81% | 88% | 11% | 0 of 22 |
+| GPT-6.3 reads everything | 0.84 | 100% | 91% | 12% | 0 of 22 |
+
+Gemini gives the same picture: 0.78 when it reviews every flag, 0.82 when it also reads inexact approvals, and 0.81 alone.
+
+The first row uses the current rules on the held-out test split, with saved NLI scores and LLM verdicts. The
+90% and 100% limits were not tuned, but these setups were designed after the test results were known, so
+treat them as promising and not as proven.
+
+### Six new documents
+
+By this point both the rules and the write-up had been revised with the test results in view. So six more
+documents and 72 new answers were prepared, the rules were fixed, and their verdicts were saved before the
+answers were labelled.
+
+| Method | F1 | Problems caught | False alarms |
+| --- | --- | --- | --- |
+| Shared-word count | 0.39 | 90% | 60% |
+| Rules | 0.38 (0.20 to 0.51) | 69% | 43% |
+| Rules + small NLI | 0.43 (0.24 to 0.57) | 69% | 34% |
+
+Only 18% of these sentences have a problem, because only Qwen3 8B and Qwen3 4B wrote them. F1 falls when
+problems are rare. For the same two models on the original test split the rules score 0.44, so there is some
+real loss on new documents as well, though the intervals are wide. No rule was changed after this test.
+
+## Original study
 
 ## Data
 
@@ -31,7 +111,7 @@ alone fails: a gate from an earlier project of mine, which strips numbers missin
 1. Documents, not sentences, were split into development and test before any answers were collected.
 2. Rules and thresholds were developed on the development split only.
 3. The checker was frozen with file hashes (`results/frozen.json`), and its test predictions were saved, before any test answer was read or labelled.
-4. After that, only the wording of one message changed. `research/verify_frozen.py` confirms that all 604 rule verdicts are identical.
+4. At commit `8b3ebd3`, only the wording of one message had changed since the freeze. All 604 rule verdicts still matched. The current checker includes the later fixes described above.
 5. Intervals come from resampling whole documents, because sentences from one document are related.
 
 ## Held-out results
@@ -140,11 +220,16 @@ All on development data, scored on documents left out of fitting:
 Saved answers, predictions and judge replies are in `results/`, so scoring needs no model or key:
 
 ```
-pip install scikit-learn
-python research/verify_frozen.py     # the rules still give the frozen verdicts
-python research/report.py            # the benchmark tables
+pip install numpy scikit-learn
+python research/report.py            # tables from the saved predictions
 python research/audit.py score       # agreement with the second labelling
+python research/ceiling.py           # the ceiling and the combinations
+python research/fresh.py score       # the six new documents
 ```
+
+The report warns when the current checker differs from the frozen source. This is expected.
+Running `research/verify_frozen.py` without `--compare` still requires exact equality and
+exits with status 1 on the updated rules.
 
 To start from scratch: `build_corpus.py`, `generate.py`, `sample.py`, `label.py`, `freeze.py`, `judge.py`
 in `research/`. Generating answers needs a Groq key or a local model; judging needs the `codex` or `agy` tool.
