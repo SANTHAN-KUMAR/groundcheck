@@ -1,0 +1,50 @@
+# every sentence not listed here was read and judged supported
+gov_faers_readme/3/2 partial who submits and the purpose are not stated; "not scientifically verified" is
+open_branches/0/2 partial the document says current major version, not next
+open_branches/4/0 partial "we try very hard to" stated as a promise
+open_bridge/3/3 partial the purpose of the checks is not stated
+open_channels/0/0 partial "most tested" is not stated
+open_channels/0/1 partial "consistent experience" is added
+open_channels/0/2 partial the document says less frequent updates; smooth process is added
+open_channels/0/3 partial "fully supported and up to date" is added
+open_channels/4/0 contradicted every third beta, not every beta
+open_channels/4/1 partial
+open_channels/4/2 unsupported
+open_channels/4/3 partial "more predictable" is added
+open_channels/5/0 unsupported
+open_channels/5/3 partial
+open_libc/1/2 partial "can be" and "will likely" became "will"
+open_libc/3/1 partial running it in CI is not stated
+open_libc/4/0 contradicted new headers go in src/new
+open_libc/4/1 contradicted
+open_libc/4/2 partial
+open_libc/5/2 unsupported
+syn_hotel/0/0 skip
+syn_hotel/0/1 contradicted Group terms apply to 6 or more rooms
+syn_hotel/0/2 contradicted 50% refund
+syn_hotel/0/3 contradicted
+syn_hotel/1/0 contradicted illness is excluded
+syn_hotel/1/2 contradicted there is no severity exception
+syn_hotel/1/3 skip
+syn_leave/1/3 contradicted the 31 March limit does not apply
+syn_leave/2/0 contradicted needs 12 months of service
+syn_leave/2/1 contradicted
+syn_leave/2/3 partial "may not" understates a firm rule
+syn_leave/2/4 skip
+syn_leave/5/0 unsupported the policy is silent
+syn_retention/0/1 contradicted 60 days after 1 April is 31 May
+syn_retention/0/2 contradicted
+syn_retention/3/3 partial
+syn_returns/2/2 partial
+syn_returns/2/3 partial an exchange has no refund to deduct from
+syn_returns/4/0 unsupported the policy is silent
+syn_returns/4/2 partial the restriction to the country is added
+syn_returns/5/1 unsupported
+syn_returns/5/2 skip
+syn_returns/5/3 skip
+syn_sop/2/0 partial the re-rating exception is dropped
+syn_subscription/1/1 partial the 14 days never applied to renewals
+syn_subscription/1/3 skip
+syn_subscription/2/0 contradicted the minimum is 27
+syn_subscription/3/4 partial
+syn_subscription/4/0 contradicted only the owner can cancel

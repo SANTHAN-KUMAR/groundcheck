@@ -1,0 +1,11 @@
+research/local/
+__pycache__/
+.pytest_cache/
+.venv/
+*.gguf
+.env*
+*keys*.json
+*credentials*
+models/
+# The brief itself belongs to the company that sent it
+Your take-home*.txt

@@ -1,0 +1,5 @@
+# every sentence not listed here was read and judged supported
+open_channels/4/3 partial
+open_libc/4/2 partial
+syn_leave/5/1 unsupported
+syn_sop/2/1 contradicted

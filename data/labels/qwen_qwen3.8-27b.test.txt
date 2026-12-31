@@ -1,0 +1,7 @@
+# every sentence not listed here was read and judged supported
+open_conduct/3/1 partial
+open_zerocopy/2/3 unsupported
+syn_baggage/6/3 unsupported
+syn_baggage/6/4 partial
+syn_shipping/2/3 skip
+syn_warranty/4/3 skip

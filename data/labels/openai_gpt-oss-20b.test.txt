@@ -1,0 +1,25 @@
+# every sentence not listed here was read and judged supported
+gov_faers_faq/6/0 unsupported
+open_android/0/4 skip
+open_android/0/5 skip
+open_android/0/6 partial
+open_cherrypick/2/3 partial
+open_llamacpp/0/0 partial
+open_llamacpp/0/1 partial
+open_llamacpp/0/2 partial
+open_llamacpp/0/4 partial
+open_llamacpp/1/1 partial
+open_llamacpp/1/2 partial
+open_zerocopy/0/0 partial
+open_zerocopy/0/1 partial
+open_zerocopy/0/2 contradicted
+syn_baggage/6/0 unsupported
+syn_baggage/6/1 unsupported
+syn_baggage/6/2 unsupported
+syn_baggage/6/3 partial
+syn_claims/7/1 unsupported
+syn_claims/7/2 unsupported
+syn_claims/7/3 skip
+syn_shipping/4/0 unsupported
+syn_shipping/4/1 unsupported
+syn_shipping/4/2 skip

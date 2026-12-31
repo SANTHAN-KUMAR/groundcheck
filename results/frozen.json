@@ -1,0 +1,18 @@
+{
+ "frozen_at": "2026-12-31 17:25:14",
+ "settings": {
+  "SUPPORT": 0.7,
+  "RELATED": 0.34,
+  "NEGATION": 0.6,
+  "CLEAR": 0.7
+ },
+ "nli_only_threshold": 0.5,
+ "sha256": {
+  "groundcheck/checker.py": "1f2b46418654f6a98a3fe14c58ee3ca0b4ca9a30700209a3812940773f086dde",
+  "groundcheck/text.py": "7c1b38ba6b09f790478f1c9e6ffc88c394480fef31508ee0751379fbf851eebb",
+  "groundcheck/semantic.py": "de939f76c38233339f2fbfc754840d3e9f26cce1768554cd97b2a59e2f7e6ef3",
+  "data/labels/sample.json": "fef1791255e6a1e9cc0f85b1b051a95fe34415e16fe41a274b3f0c0c631bf3ba",
+  "data/controlled.psv": "2a091ff5ba3204beab6fe332dcebdbb917ff44ad6892107ec966a8227f72d794",
+  "research/models.json": "2f1d90d4a68677c625aa4a39236f092e6ed37df5c1d3c61855919cb6289e7a25"
+ }
+}

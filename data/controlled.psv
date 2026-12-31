@@ -1,0 +1,151 @@
+doc|label|category|claim|evidence
+syn_returns|supported|paraphrase|You have a month from delivery, 30 days, to send items back and get all your money back.|within 30 days of delivery for a full refund
+syn_returns|contradicted|number|Refunds take 10 to 14 business days once the item arrives.|refunds take 5 to 7 business days
+syn_returns|contradicted|polarity|Gift cards can be returned like any other item.|Gift cards, opened bedding and personalised items cannot be returned or exchanged
+syn_returns|partial|dropped_condition|Damaged items are replaced at no cost whenever you tell us.|tell us within 48 hours of delivery and include a photo
+syn_returns|unsupported|added_fact|Store staff can issue refunds in cash.|
+syn_returns|contradicted|entity_swap|Postal returns are free, but store returns cost 3.95.|Return postage costs 3.95
+syn_returns|partial|added_detail|Refunds go back to the original payment method within 24 hours of approval.|Refunds go back to the original payment method
+syn_returns|supported|arithmetic|If a 20.00 item is returned by post, 16.05 is refunded.|Return postage costs 3.95 and is deducted from the refund
+syn_subscription|supported|paraphrase|After three failed payment retries, your account drops to the Free plan.|If all retries fail, the account moves to the Free plan
+syn_subscription|contradicted|entity_swap|A reminder is emailed before each monthly renewal.|We do not send reminders for monthly renewals
+syn_subscription|contradicted|number|Notes are kept for 30 days after a paid plan ends.|Notes are kept for 90 days after a paid plan ends
+syn_subscription|partial|dropped_condition|Annual plans can be refunded in full.|within 14 days of the first purchase
+syn_subscription|unsupported|added_fact|Cloudnote encrypts notes with AES-256.|
+syn_subscription|supported|arithmetic|The smallest Team plan costs 27 per month.|9 per user per month, minimum 3 users
+syn_subscription|contradicted|role_swap|Workspace admins can change the payment method.|Admins may add users, but they may not change the payment method
+syn_subscription|contradicted|ordering|When content is over the limit, the oldest files are deleted first.|newest files first
+syn_leave|supported|paraphrase|A medical note is required once you have been off for eight calendar days.|You need a doctor's note from the 8th calendar day of absence
+syn_leave|contradicted|number|Staff with five years of service get 30 days of annual leave.|After 5 years of service the allowance rises to 28 days
+syn_leave|partial|modality|Bereavement leave for close family is always exactly 5 paid days.|Up to 5 paid days for an immediate family member
+syn_leave|partial|dropped_condition|Any unused leave you carry over is lost after 31 March.|the 31 March limit does not apply to them
+syn_leave|unsupported|added_fact|Employees receive an extra day off on their birthday.|
+syn_leave|supported|arithmetic|One week of leave needs two weeks' notice.|two weeks' notice for one week off
+syn_leave|contradicted|entity_swap|The other parent gets 26 weeks of parental leave.|The other parent gets 4 weeks at full pay
+syn_leave|contradicted|polarity|Pension contributions continue during unpaid leave.|Pension contributions stop during unpaid leave
+syn_hotel|supported|paraphrase|Guests with a Saver booking may move their dates one time without paying a change fee.|You may change the dates once, free of charge
+syn_hotel|contradicted|condition|A Group booking cancelled 20 days before arrival gets a full refund less 10%.|Between 14 and 29 days: 50% refund
+syn_hotel|contradicted|scope|Bad weather that leaves the hotel open entitles guests to a full refund.|bad weather that does not close the hotel are not exceptional circumstances
+syn_hotel|partial|dropped_condition|Loyalty members can check out late for free on any day.|not available on Sundays
+syn_hotel|unsupported|added_fact|Parking is available on site for 10 per night.|
+syn_hotel|contradicted|number|Dogs cost 25 each per night.|15 per dog per night
+syn_hotel|supported|application|A booking of 7 rooms made by one person counts as a Group booking.|any booking of 6 or more rooms made by one person
+syn_hotel|contradicted|entity_swap|Check-in starts at 11 am and check-out is 3 pm.|Rooms are available from 3 pm. Check-out is 11 am
+syn_retention|supported|paraphrase|Deleted customer files may still sit in backups for as long as 35 more days.|may therefore persist in backups for up to 35 further days
+syn_retention|contradicted|entity_swap|The Security Officer may lift a legal hold.|Only the General Counsel may lift a hold
+syn_retention|contradicted|polarity|When a hold is lifted, the retention period starts again from zero.|It does not restart
+syn_retention|partial|dropped_condition|Customers can have Customer Content deleted within 10 days by asking.|Requests under clause 3.1 must come from a named administrator
+syn_retention|unsupported|added_fact|Deleted data is wiped using a certified shredding tool.|
+syn_retention|contradicted|scope|An exception can be approved to keep Customer Content longer.|No exception to clause 2.1 is permitted
+syn_retention|supported|crossref|If the contract ends on 1 March but the last invoice is paid on 1 April, the Closure Date is 1 April.|the later of the date a contract ends and the date the final invoice is paid
+syn_retention|partial|modality|Exceptions must be reviewed every quarter.|should normally be reviewed each quarter
+syn_sop|supported|crossref|V-204 has a registered design pressure of 16 bar g.|V-204
+syn_sop|supported|arithmetic|At an operating pressure of 14.5 bar, V-204 has a margin of 1.5 bar.|Margin = Design Pressure - Operating Pressure
+syn_sop|contradicted|number|Wall thickness must be measured at two locations per shell course.|not fewer than four locations per shell course
+syn_sop|contradicted|entity_swap|The design pressure of C-201 is 24 bar g.|C-201
+syn_sop|contradicted|polarity|Estimated values may be entered in an approval note if marked as estimates.|Estimated or assumed values shall not be entered into an approval note
+syn_sop|partial|dropped_condition|A vessel may be operated above its registered design pressure.|prohibited without a formal de-rating or re-rating study
+syn_sop|unsupported|added_fact|Inspectors must hold an API 510 certificate.|
+syn_sop|contradicted|condition|A vessel with 4 years of remaining life must be withdrawn from service at the next opportunity.|below 2.0 years shall be withdrawn from service
+open_channels|supported|paraphrase|About one in three beta releases becomes the stable release.|every third `beta` is promoted to `stable`
+open_channels|contradicted|polarity|The Flutter team recommends the master channel for everyday app development.|We do not
+open_channels|contradicted|entity_swap|API documentation for the current beta branch is hosted at its own site.|We do not host the API documentation for the current `beta` branch
+open_channels|unsupported|added_fact|Each stable release is supported for 18 months.|
+open_channels|partial|modality|Every serious bug is fixed in a hotfix release.|Depending on the severity of the issue, it is possible
+open_channels|contradicted|number|It takes about two months on average for a fix to reach beta.|On average it takes about two weeks
+open_branches|supported|paraphrase|Branches whose names start with archive/ get no further updates.|These branches will not receive any changes or updates
+open_branches|contradicted|polarity|Reordering the fields of a structure counts as breaking API compatibility.|Adding or reordering fields in a structure or union
+open_branches|contradicted|number|Mbed TLS 3.x can read keys written by version 2.20.|written by Mbed TLS 2.25.0 through 2.28.x
+open_branches|partial|dropped_condition|Code that works with one Mbed TLS release will keep working with later releases of the same major version.|this guarantee only applies if you either use the default
+open_branches|unsupported|added_fact|Commercial support contracts are available for LTS branches.|
+open_branches|partial|absolute|ABI compatibility on LTS branches is guaranteed without exception.|we try very hard to also maintain ABI
+open_bridge|supported|paraphrase|The proxy only listens on the local machine at 127.0.0.1.|It binds only to `127.0.0.1`
+open_bridge|contradicted|number|Requests with an Origin header are rejected with a 415 error.|rejected with `403`
+open_bridge|contradicted|polarity|OpenBridge sends anonymous usage statistics to its developers.|No telemetry, analytics, or phone-home endpoint
+open_bridge|contradicted|scope|Prompt injection produced by a model is in scope for security reports.|prompt-injection content produced by a model
+open_bridge|unsupported|added_fact|Reporters are credited in the release notes.|
+open_bridge|partial|dropped_exception|Every endpoint of the local proxy requires the launch token.|remain unauthenticated on
+open_libc|supported|paraphrase|All pull requests should be opened against the main branch.|should be the target of all pull
+open_libc|contradicted|polarity|Pull request authors must cherry-pick their own changes to libc-0.2.|there is no need for any action as a PR author
+open_libc|contradicted|entity_swap|The libc-0.2 branch is where v1.0 is being developed.|`main` is for active
+open_libc|unsupported|added_fact|Pull requests need approval from two maintainers.|
+open_libc|partial|modality|You must run ci/verify-build.py locally before submitting.|Typically there is no need to run this locally
+open_libc|partial|dropped_condition|New symbols are always added to unix.txt.|If the new symbol(s) are available on all supported Unixes
+gov_faers_readme|supported|paraphrase|FAERS took over from Legacy AERS, which was shut down on August 27, 2012.|was decommissioned on August 27, 2012
+gov_faers_readme|contradicted|number|FAERS began on September 10, 2010.|FAERS began on September 10, 2012
+gov_faers_readme|contradicted|polarity|Accumulated FAERS reports can be used to calculate incidence rates.|Accumulated reports cannot be used to calculate incidence
+gov_faers_readme|contradicted|causal|A FAERS report proves that the drug caused the reaction.|there is no certainty that a suspected drug caused the reaction
+gov_faers_readme|unsupported|added_fact|Each extract is published within 30 days of the end of the quarter.|
+gov_faers_readme|partial|dropped_exception|Every FAERS extract covers exactly one quarter.|An exception is the first FAERS extract
+syn_shipping|supported|paraphrase|Orders above 60 qualify for free Standard delivery.|Standard delivery is free on orders over 60
+syn_shipping|contradicted|entity_swap|Express delivery is free on orders over 60.|This offer does not apply to Express or Large item delivery
+syn_shipping|contradicted|number|The parcel is held at the depot for 14 days.|held at the depot for 7 days
+syn_shipping|partial|dropped_condition|Large items cannot be delivered above the third floor.|unless the building has a working lift
+syn_shipping|unsupported|added_fact|You can track your parcel in our mobile app.|
+syn_shipping|supported|application|An Express order placed at 3 pm on Monday is dispatched on Tuesday, a working day.|Express orders placed after 2 pm are dispatched the next working day
+syn_shipping|contradicted|polarity|Deliveries are made seven days a week.|We do not deliver on Sundays or public holidays
+syn_warranty|supported|paraphrase|Fridge compressors are protected for five years, that is 60 months.|Compressors in refrigerators are covered for 60 months
+syn_warranty|contradicted|scope|Registering the appliance also extends the cover on its batteries.|Registration does not extend cover for compressors, batteries or filters
+syn_warranty|contradicted|number|The appliance must be registered within 60 days of purchase.|within 28 days of purchase
+syn_warranty|partial|dropped_condition|The warranty can be passed to a new owner.|provided the appliance stays in the country where it was sold
+syn_warranty|unsupported|added_fact|Claims can be made through the Brightwell website.|
+syn_warranty|supported|arithmetic|A registered appliance is covered for 36 months in total.|extends the 24-month period by a further 12 months
+syn_warranty|contradicted|condition|Cosmetic damage is covered if reported within 30 days.|unless it is reported within 7 days of delivery
+syn_warranty|partial|added_detail|Labour and parts are free, and the engineer arrives within two days.|Labour and parts are free
+syn_baggage|supported|paraphrase|Power banks have to go in the cabin, not in checked bags.|power banks must travel in the cabin
+syn_baggage|contradicted|number|An extra checked bag costs 40 at the airport.|40 online or 65 at the airport
+syn_baggage|contradicted|entity_swap|A Light ticket includes one checked bag.|Light
+syn_baggage|partial|dropped_condition|Smart bags are accepted as checked bags.|only if the battery can be removed
+syn_baggage|unsupported|added_fact|Lounge access is included with Flex tickets.|
+syn_baggage|supported|arithmetic|A Flex passenger with one 27 kg bag pays an extra 50.|Bags between 23 kg and 32 kg cost an extra 50
+syn_baggage|contradicted|scope|Essentials are repaid when a bag is delayed on the passenger's flight home.|but not on the passenger's flight home
+syn_baggage|contradicted|polarity|Bags over 32 kg can be checked in for an extra fee.|No single bag may weigh more than 32 kg on any fare
+syn_claims|supported|paraphrase|You pay the first 400 of a water damage claim.|The excess for water damage is 400
+syn_claims|contradicted|condition|Theft must be reported to the police within 7 days.|Report theft to the police within 24 hours
+syn_claims|contradicted|combination|If one event leads to two claims, both excesses are added together.|only the highest excess applies
+syn_claims|partial|dropped_exception|Items older than 5 years are settled at their value just before the loss.|except furniture, which is always settled new-for-old
+syn_claims|unsupported|added_fact|Making a claim will raise your premium.|
+syn_claims|contradicted|scope|A photograph is sufficient evidence for a 1,200 watch.|A photograph alone is not enough for these items
+syn_claims|supported|crossref|If the home had been empty for 60 days, fire damage would still be covered.|Section E does not limit cover for fire
+syn_claims|partial|dropped_condition|You can take your complaint to the ombudsman.|only after our review is complete or 8 weeks have passed
+syn_loyalty|supported|paraphrase|Shopping online earns twice as many points per unit spent as shopping in store.|1 point for every 1 spent in store and 2 points for every 1 spent online
+syn_loyalty|contradicted|polarity|Points can be converted into cash.|cannot be exchanged for cash
+syn_loyalty|contradicted|scope|Promotional points help you reach Silver sooner.|Points earned from promotions do not count towards a tier
+syn_loyalty|partial|dropped_condition|Two people in the same household can pool their points.|if both accounts have been open for at least 6 months
+syn_loyalty|unsupported|added_fact|Members receive a voucher on their birthday.|
+syn_loyalty|supported|arithmetic|500 points are worth 5.|100 points are worth 1
+syn_loyalty|contradicted|number|Points expire 12 months after they were earned.|Points expire 18 months after they were earned
+syn_loyalty|contradicted|entity_swap|Silver members get free standard delivery on every order.|Silver members get free standard delivery on orders over 25
+open_android|supported|paraphrase|The compileSdk value may not be lower than targetSdk.|Must be higher then or equal to `targetSdk`
+open_android|contradicted|polarity|You should write compileSdkVersion rather than compileSdk.|Should be `compileSdk` instead of `compileSdkVersion`
+open_android|partial|absolute|All Gradle versions must match the Flutter templates.|In older code any gradle version that works with the other version constraints is ok
+open_android|unsupported|added_fact|Flutter's CI fails any build using a compileSdk below 34.|
+open_android|contradicted|causal|targetSdk can be raised with no effort.|takes human level effort to update
+open_cherrypick|supported|paraphrase|Anybody may ask for a cherry-pick.|Anyone can request a cherry-pick
+open_cherrypick|contradicted|scope|New features can be cherry-picked into the stable release.|Feature work is not considered for cherry-picking
+open_cherrypick|contradicted|entity_swap|The original author of the pull request approves the cherry-pick.|The release engineering team will assign a cherry-pick reviewer
+open_cherrypick|unsupported|added_fact|Cherry-pick reviews are completed within two working days.|
+open_cherrypick|partial|dropped_condition|Adding the cp: beta label creates the cherry-pick pull request automatically.|If automatic cherry-pick succeeds (no merge conflict)
+open_conduct|supported|paraphrase|A temporary ban follows a serious violation of community standards.|A serious violation of community standards
+open_conduct|contradicted|entity_swap|A first use of inappropriate language leads to a temporary ban.|A private, written warning from community leaders
+open_conduct|partial|modality|Offenders must make a public apology after a correction.|A public apology may be requested
+open_conduct|unsupported|added_fact|Banned members can appeal within 30 days.|
+open_conduct|contradicted|scope|While under a warning you may still contact moderators on social media.|This
+open_llamacpp|supported|paraphrase|Bugs in the vendor folder should go to the third-party project itself.|please report them directly to the third-party project
+open_llamacpp|contradicted|number|Maintainers ask for 30 days before public exposure.|at least 90 days
+open_llamacpp|contradicted|polarity|Reports written entirely by AI are accepted.|We do not accept reports that are written exclusively by AI
+open_llamacpp|partial|absolute|Denial-of-service bugs are always rejected.|We don't reject them outright
+open_llamacpp|unsupported|added_fact|Valid reports earn a cash reward.|
+open_llamacpp|contradicted|scope|A flaw in the web UI counts as a covered vulnerability.|Web UI
+open_zerocopy|supported|paraphrase|Every unsafe block outside tests needs a comment explaining why it is sound.|Each non-test `unsafe` block must be annotated with a "safety comment"
+open_zerocopy|contradicted|polarity|Zerocopy is sound on all target architectures.|zerocopy
+open_zerocopy|partial|dropped_condition|The minimum supported Rust version only rises in semver-breaking releases.|using the `derive` feature may result in
+open_zerocopy|partial|modality|Affected versions in earlier version trains will also be yanked.|on a case-by-case basis, but we don't guarantee it
+open_zerocopy|unsupported|added_fact|Zerocopy is audited by an external firm each year.|
+open_zerocopy|supported|application|If 0.10.20 has a bug, a fix ships as 0.10.21 and affected 0.10.X versions are yanked.|we will release a fix in 0.10.21
+gov_faers_faq|supported|paraphrase|A very large age value can mean the manufacturer gave the age in days.|some manufacturers submit the patient age in DAYS
+gov_faers_faq|contradicted|entity_swap|FOLL_SEQ replaced the CASEVERSION field.|We have introduced the CASEVERSION field
+gov_faers_faq|contradicted|polarity|FDA's drug dictionary can be downloaded by the public.|it is not publicly available
+gov_faers_faq|partial|absolute|A case updated in a quarter always appears in that quarter's extract.|will not appear in the QDE output for that particular quarter if it is not yet completed
+gov_faers_faq|unsupported|added_fact|FAERS receives over two million reports a year.|
+gov_faers_faq|contradicted|number|Five fields were deleted from the extracts.|We deleted three fields

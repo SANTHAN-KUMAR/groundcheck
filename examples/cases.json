@@ -1,0 +1,8 @@
+[
+ {"name": "supported", "answer": "You can get a refund within 30 days of purchase if you have the receipt.", "expect": ["supported"]},
+ {"name": "not supported", "answer": "We also cover the cost of return shipping for international customers.", "expect": ["unsupported"]},
+ {"name": "in between", "answer": "Refunds go back to the original payment method and include a loyalty bonus.", "expect": ["partial"]},
+ {"name": "contradicts the reference", "answer": "Refunds are available within 60 days of purchase with a receipt.", "expect": ["contradicted"]},
+ {"name": "off topic", "answer": "The Eiffel Tower was completed in 1889.", "expect": ["unsupported"]},
+ {"name": "mixed answer", "answer": "Refunds take 5 working days. Gift cards can be returned. Our app has a chat feature.", "expect": ["supported", "contradicted", "unsupported"]}
+]
